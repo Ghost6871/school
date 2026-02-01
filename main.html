@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User-Panel</title>
+    <link rel="shortcut icon" href="./logo.jpg">
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <header class="dashboard-header">
+        <button id="hamburger-btn" class="hamburger-btn">☰</button>
+        <h2 class="header-title">به نام خدا</h2>
+        <button id="theme-toggle-btn" class="theme-toggle-btn">
+           🌙
+        </button>
+    </header>
+
+    <div class="modules-card">
+        <p class="today-day">امروز</p>
+        <p class="today-date" id="today-date"></p>
+
+        <div class="modules-section">
+            <a href="./podman.html" class="module-btn">پودمان‌ها</a>
+        </div>
+    </div>
+
+    <div id="toast-message" class="toast hidden"></div>
+
+    <!-- منوی کشویی -->
+    <div id="sidebar-menu" class="sidebar-menu">
+        <div class="menu-header">
+            <span id="close-menu" class="close-menu">&times;</span>
+            <p id="user-name-display">کاربر</p>
+        </div>
+        <div class="menu-items">
+            <a href="#" data-target="student-register-modal">👨🏻‍🎓 ثبت دانش‌آموزی</a>
+            <a href="#" data-target="my-info-modal">🙋🏻‍♂️ اطلاعات من</a>
+            <a href="#" data-target="teachers-modal">👨🏻‍🏫 معلمان</a>
+            <a href="#" onclick="openDevicesModal()">💻 دستگاه ها</a>
+            <a href="#" data-target="about-school-modal">⛪ درباره مدرسه</a>
+            <a href="#" id="messenger-link">💬 پیام رسان</a>
+            <div style="
+                position: absolute;
+                bottom: 20px;
+                left: 20px;
+                right: 20px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 12px 20px;
+                background: rgba(255,255,255,0.8);
+                border-radius: 16px;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+                transition: all 0.3s ease;
+                cursor: default;
+            ">
+        <span style="font-size: 15px; color: #666; font-weight: 600;" >v2.2</span>
+        <span id="logout-btn" style="cursor: pointer; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="#e74c3c" viewBox="0 0 24 24">
+                <path d="M16 13v-2H7V9l-5 4 5 4v-2z"/>
+                <path d="M20 3h-9c-1.1 0-2 .9-2 2v4h2V5h9v14h-9v-4H9v4c0 1.1.9 2 2 2h9c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>
+            </svg>
+        </span>
+        
+</div>
+        </div>
+    </div>
+
+    <div id="student-register-modal" class="modal">
+    <div class="login-box modal-box">
+        <span class="close" data-modal="student-register-modal">&times;</span>
+        <h2>👨🏻‍🎓 ثبت دانش‌آموزی</h2>
+        <div class="input-group">
+            <label>پایه تحصیلی</label>
+            <select id="grade-select" required>
+                <option value="">انتخاب پایه</option>
+                <option value="دهم">دهم</option>
+                <option value="یازدهم">یازدهم</option>
+                <option value="دوازدهم">دوازدهم</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>رشته تحصیلی</label>
+            <select id="field-select" required>
+                <option value="">انتخاب رشته</option>
+                <option value="شبکه و نرم افزار">شبکه و نرم افزار</option>
+                <option value="تأسیسات مکانیکی">تأسیسات مکانیکی</option>
+                <option value="مکانیک خودرو">مکانیک خودرو</option>
+                <option value="حسابداری">حسابداری</option>
+                <option value="الکتروتکنیک">الکتروتکنیک</option>
+                <option value="ساختمان">ساختمان</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>آدرس کامل</label>
+            <input type="text" id="address" placeholder="آدرس منزل" required>
+        </div>
+        <div class="input-group">
+            <label>کد پستی</label>
+            <input type="text" id="postal-code" placeholder="کد پستی" maxlength="10" required>
+        </div>
+        <button id="submit-student-register" class="login-btn">ثبت اطلاعات ✔</button>
+    </div>
+</div>
+
+<div id="devices-modal" class="modal-backdrop" style="display: none;">
+  <div class="modal-content settings-modal">
+    <span class="modal-close" onclick="closeDevicesModal()">×</span>
+    <h2>نشست‌های فعال</h2>
+    <div id="devices-list" class="devices-list"></div>
+  </div>
+</div>
+
+<!-- مدال اطلاعات من -->
+<div id="my-info-modal" class="modal">
+    <div class="modal-box">
+        <!-- دکمه بستن -->
+        <span class="close" style="
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        ">&times;</span>
+
+        <h2 style="text-align: center; color: #003366; margin: 0 0 30px 0; font-size: 24px;">🙋🏻‍♂️ اطلاعات من</h2>
+
+        <div class="info-row">
+            <span class="info-label">کد ملی :</span>
+            <span class="info-value" id="info-nationalCode">فقط خواندنی</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">شماره تماس :</span>
+            <span class="info-value" id="info-phone">فقط خواندنی</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">پایه تحصیلی :</span>
+            <span class="info-value" id="info-grade">ثبت نشده</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">رشته تحصیلی :</span>
+            <span class="info-value" id="info-field">ثبت نشده</span>
+        </div>
+
+        <!-- تیم فوتبال مورد علاقه -->
+        <div class="input-group" style="margin-bottom: 22px; position: relative;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #aaa;">تیم فوتبال مورد علاقه</label>
+            <input type="text" id="info-favoriteTeam" readonly value="ثبت نشده" style="width: 100%; padding: 14px 50px 14px 14px; border-radius: 12px; border: 2px solid #00D084; font-size: 16px; background: #f8f9fa;">
+            <i class="fa-solid fa-pencil" style="position: absolute; left: 15px; top: 72%; transform: translateY(-50%); font-size: 20px; color: #00D084; cursor: pointer;" onclick="toggleEdit('info-favoriteTeam')"></i>
+        </div>
+        
+        <!-- رنگ مورد علاقه -->
+        <div class="input-group" style="margin-bottom: 30px; position: relative;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #aaa;">رنگ مورد علاقه</label>
+            <input type="text" id="info-favoriteColor" readonly value="ثبت نشده" style="width: 100%; padding: 14px 50px 14px 14px; border-radius: 12px; border: 2px solid #00D084; font-size: 16px; background: #f8f9fa;">
+            <i class="fa-solid fa-pencil" style="position: absolute; left: 15px; top: 72%; transform: translateY(-50%); font-size: 20px; color: #00D084; cursor: pointer;" onclick="toggleEdit('info-favoriteColor')"></i>
+        </div>
+
+        <button id="save-info-btn" style="
+            width: 100%;
+            padding: 16px;
+            background: #00D084;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(0,212,132,0.3);
+            transition: all 0.3s;
+            margin-top: 30px;
+        ">ذخیره تغییرات ✔</button>
+    </div>
+</div>
+
+<!-- مدال معلمان -->
+<div id="teachers-modal" class="modal">
+    <div class="login-box modal-box">
+        <span class="close" data-modal="close-teachers">&times;</span>
+        <h2>👨🏻‍🏫 معلمان</h2>
+        <p id="teachers-content">نام دبیر : آقای مهرداد شاه محمدیان</p>
+        <p id="teachers-content">سابقه کاری : بیش از 10 سال</p>
+        <p id="teachers-content">مدرس : تاریخ معاصر</p>
+        <p id="teachers-content" style="text-align: center;" >-----------------</p>
+        <p id="teachers-content">نام دبیر : آقای علیرضا سلطانی</p>
+        <p id="teachers-content">سابقه کاری : 1 سال و نیم</p>
+        <p id="teachers-content">مدرس : ادبیات فارسی</p>
+        <p id="teachers-content" style="text-align: center;" >-----------------</p>
+        <p id="teachers-content">در حال بارگذاری ...</p>
+    </div>
+</div>
+
+<!-- مدال درباره مدرسه -->
+<div id="about-school-modal" class="modal">
+    <div class="login-box modal-box">
+        <span class="close" data-modal="close-about-school">&times;</span>
+        <h2>⛪ درباره مدرسه</h2>
+        <p>نام مدرسه: هنرستان فنی حرفه‌ای آیت الله هاشمی رفسنجانی</p>
+        <p>موسس: آقای شاهپور کاظمی</p>
+        <p>سال تاسیس: 1394</p>
+        <p>مدیریت: جناب آقای نادری فر</p>
+        <p>استان: تهران — شهر: رودهن</p>
+        <p>نشانی: خیابان امامت، هنرستان فنی حرفه‌ای آیت الله هاشمی رفسنجانی</p>
+        <p>تماس : 76516737 - 76519534 </p>
+    </div>
+</div>
+<!-- مدال پشتیبانی — کاملاً اصلاح‌شده، کادر دار، دکمه بستن کار می‌کنه و موبایل‌فرندلی -->
+<div id="support-modal">
+    <div class="modal-box">
+        <span class="close" style="position: absolute; top: 10px; left: 15px; font-size: 28px; cursor: pointer;">&times;</span>
+        <h2 style="text-align: center; color: #003366; margin-bottom: 15px; font-size: 20px;">پشتیبانی آنلاین</h2>
+        <p style="text-align: center; color: #666; margin-bottom: 15px; font-size: 14px;">پیام خود را بنویسید</p>
+        <div id="support-messages" style="height: 300px; overflow-y: auto; background: #f8f9fa; border-radius: 16px; padding: 12px; margin-bottom: 12px; font-size: 15px;"></div>
+        <div id="support-input-area">
+            <input type="text" id="support-input" placeholder="پیام..." style="flex: 2; padding: 8px 14px; border-radius: 20px; border: 1.5px solid #ddd; font-size: 14px; background: #fff;">
+            <button id="send-support-btn" style="background: #00D084; color: white; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;">➤</button>
+        </div>
+    </div>
+</div>
+<div class="support-icon" id="support-icon">
+    🎧
+</div>
+<div class="loading-overlay" id="loading-overlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">در حال بارگذاری...</div>
+</div>
+
+    <script>
+        function loadSupportChat() {
+            const messagesDiv = document.getElementById('support-messages');
+            if (!messagesDiv) return;
+
+            db.collection('chats').doc(nationalCode).collection('messages')
+                .orderBy('timestamp')
+                .onSnapshot(snapshot => {
+                    messagesDiv.innerHTML = '';
+                    if (snapshot.empty) {
+                        messagesDiv.innerHTML = '<p style="text-align:center;color:#999;">هنوز پیامی ارسال نشده</p>';
+                        return;
+                    }
+                    snapshot.forEach(doc => {
+                        const msg = doc.data();
+                        const div = document.createElement('div');
+                        div.style.marginBottom = '15px';
+                        div.style.padding = '12px 18px';
+                        div.style.borderRadius = '18px';
+                        div.style.maxWidth = '70%';
+                        div.style.background = msg.from === 'user' ? '#00D084' : '#e0e0e0';
+                        div.style.color = msg.from === 'user' ? 'white' : '#333';
+                        div.style.marginLeft = msg.from === 'user' ? 'auto' : '0';
+                        div.style.marginRight = msg.from === 'user' ? '0' : 'auto';
+                        div.textContent = msg.text;
+                        messagesDiv.appendChild(div);
+                    });
+                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                });
+        }
+
+        function sendSupportMessage() {
+            const input = document.getElementById('support-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            db.collection('chats').doc(nationalCode).collection('messages').add({
+                from: 'user',
+                text,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            db.collection('chats').doc(nationalCode).set({
+                unreadAdmin: true,
+                lastMessage: text,
+                lastTimestamp: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+
+            input.value = '';
+        }
+
+        // باز کردن چت با کلیک روی آیکن
+        document.getElementById('support-icon').addEventListener('click', () => {
+            document.getElementById('support-modal').classList.add('show');
+            loadSupportChat();
+        });
+
+        // ارسال پیام
+        document.getElementById('send-support-btn').addEventListener('click', sendSupportMessage);
+        document.getElementById('support-input').addEventListener('keypress', e => {
+            if (e.key === 'Enter') sendSupportMessage();
+        });
+
+        // بستن مدال
+        document.querySelector('#support-modal .close').addEventListener('click', () => {
+            document.getElementById('support-modal').classList.remove('show');
+        });
+
+        document.getElementById('support-modal').addEventListener('click', e => {
+            if (e.target.id === 'support-modal') {
+                document.getElementById('support-modal').classList.remove('show');
+            }
+        });
+       document.getElementById('messenger-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            alert('این بخش در حال تعمیر است');
+        });
+
+        // تشخیص مرورگر
+        function getBrowserName() {
+          const ua = navigator.userAgent;
+          if (ua.includes('Chrome')) return 'Chrome';
+          if (ua.includes('Firefox')) return 'Firefox';
+          if (ua.includes('Safari') && !ua.includes('Chrome')) return 'Safari';
+          if (ua.includes('Edge')) return 'Edge';
+          if (ua.includes('Opera') || ua.includes('OPR')) return 'Opera';
+          return 'نامشخص';
+        }
+
+        // ثبت دستگاه فعلی
+        async function registerCurrentDevice() {
+          const deviceInfo = {
+            platform: navigator.platform || 'نامشخص',
+            browser: getBrowserName(),
+            lastActive: firebase.firestore.FieldValue.serverTimestamp(),
+            online: true
+          };
+          await db.collection('users').doc(nationalCode).collection('devices').doc(currentDeviceId).set(deviceInfo);
+        }
+
+        // بارگذاری دستگاه‌ها در مودال
+        async function loadDevices() {
+          const list = document.getElementById('devices-list');
+          list.innerHTML = '';
+        
+          // دستگاه فعلی
+          const current = {
+            platform: navigator.platform || 'نامشخص',
+            browser: getBrowserName(),
+            online: true,
+            lastActive: new Date(),
+            isCurrent: true
+          };
+          addDeviceItem(list, current);
+      
+          // دستگاه‌های دیگر
+          const snapshot = await db.collection('users').doc(nationalCode).collection('devices').get();
+          snapshot.forEach(doc => {
+            if (doc.id !== currentDeviceId) {
+              const data = doc.data();
+              const item = {
+                platform: data.platform || 'نامشخص',
+                browser: data.browser || 'نامشخص',
+                online: false,
+                lastActive: data.lastActive ? data.lastActive.toDate() : new Date(),
+                isCurrent: false,
+                deviceId: doc.id
+              };
+              addDeviceItem(list, item);
+            }
+          });
+        }
+
+        function addDeviceItem(list, device) {
+          const item = document.createElement('div');
+          item.className = 'session-item';
+          item.innerHTML = `
+            <div>
+              <strong>${device.platform} (${device.browser})</strong><br>
+              ${device.online ? '<span style="color:#27ae60;">آنلاین</span>' : `آخرین بازدید: ${device.lastActive.toLocaleString('fa-IR', {hour: '2-digit', minute:'2-digit'})}`}
+            </div>
+            ${!device.isCurrent ? `<button class="terminate-btn">حذف</button>` : ''}
+          `;
+        
+          if (!device.isCurrent) {
+            item.querySelector('.terminate-btn').onclick = async () => {
+              await db.collection('users').doc(nationalCode).collection('devices').doc(device.deviceId).delete();
+              loadDevices();
+              alert('دستگاه حذف شد');
+            };
+          }
+      
+          list.appendChild(item);
+        }
+
+        // باز کردن مودال
+        function openDevicesModal() {
+          document.getElementById('devices-modal').style.display = 'flex';
+          loadDevices();
+        }
+
+        // بستن مودال
+        function closeDevicesModal() {
+          document.getElementById('devices-modal').style.display = 'none';
+        }
+
+        // وقتی روی گزینه دستگاه‌ها کلیک می‌کنی
+        document.querySelector('[data-target="devices"]')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          openDevicesModal();
+        });
+
+        // ثبت دستگاه فعلی موقع لود
+        registerCurrentDevice();
+    
+        // فراخوانی اولیه
+        registerCurrentDevice();
+        loadDevices();
+        document.getElementById('hamburger-btn').addEventListener('click', () => {
+            document.getElementById('sidebar-menu').classList.add('open');
+            document.body.classList.add('no-scroll');
+        });
+
+        document.getElementById('close-menu').addEventListener('click', () => {
+            document.getElementById('sidebar-menu').classList.remove('open');
+            document.body.classList.remove('no-scroll');
+        });
+        // لود اطلاعات کاربر در مدال اطلاعات من
+        function loadUserInfo() {
+          db.collection('users').doc(nationalCode).get().then(doc => {
+            if (doc.exists) {
+              const data = doc.data();
+              document.getElementById('info-nationalCode').textContent = nationalCode;
+              document.getElementById('info-phone').textContent = data.phone || 'ثبت نشده';
+              document.getElementById('info-grade').textContent = data.grade || 'ثبت نشده';
+              document.getElementById('info-field').textContent = data.field || 'ثبت نشده';
+              document.getElementById('info-favoriteTeam').textContent = data.favoriteTeam || 'ثبت نشده';
+              document.getElementById('info-favoriteColor').textContent = data.favoriteColor || 'ثبت نشده';
+            }
+          });
+        }
+
+        // ویرایش فیلدهای قابل تغییر
+        function editField(field) {
+          const display = document.getElementById('info-' + field);
+          const current = display.textContent === 'ثبت نشده' ? '' : display.textContent;
+          const newValue = prompt('مقدار جدید را وارد کنید:', current);
+        
+          if (newValue !== null && newValue.trim() !== '') {
+            display.textContent = newValue.trim();
+          }
+        }
+        function toggleEdit(fieldId) {
+          const input = document.getElementById(fieldId);
+
+          if (input.hasAttribute('readonly')) {
+            input.removeAttribute('readonly');
+            input.focus();
+            input.style.background = '#fff'; // برای وضوح بیشتر موقع ویرایش
+          } else {
+            input.setAttribute('readonly', true);
+            input.style.background = '#f8f9fa'; // برگشت به حالت اولیه
+          }
+        }
+
+        // ذخیره تغییرات
+        document.getElementById('save-info-btn').addEventListener('click', () => {
+          const favoriteTeam = document.getElementById('info-favoriteTeam').textContent;
+          const favoriteColor = document.getElementById('info-favoriteColor').textContent;
+        
+          db.collection('users').doc(nationalCode).update({
+            favoriteTeam: favoriteTeam !== 'ثبت نشده' ? favoriteTeam : null,
+            favoriteColor: favoriteColor !== 'ثبت نشده' ? favoriteColor : null,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).then(() => {
+            alert('تغییرات ذخیره شد!');
+            document.getElementById('my-info-modal').classList.remove('show');
+          }).catch(err => {
+            alert('خطا در ذخیره');
+            console.error(err);
+          });
+        });
+
+        // لود اطلاعات وقتی مدال باز می‌شه
+        document.querySelector('[data-target="my-info-modal"]').addEventListener('click', () => {
+          document.getElementById('my-info-modal').classList.add('show');
+          loadUserInfo();
+        });
+    </script>
+    <script src="./main.js"></script>
+</body>
+</html>

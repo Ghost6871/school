@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>podman</title>
+    <link rel="shortcut icon" href="./logo.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f3460, #00D084);
+            font-family: 'Vazirmatn', sans-serif;
+            margin: 0;
+            padding: 15px;
+            min-height: 100vh;
+        }
+
+        .dark-mode body {
+            background: linear-gradient(135deg, #0a1f3d, #00a86b);
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            color: #333;
+            max-width: 100%;
+        }
+
+        .dark-mode .container {
+            background: rgba(15, 52, 96, 0.95);
+            color: #ecf0f1;
+        }
+
+        h2 {
+            text-align: center;
+            color: #003366;
+            font-size: 28px;
+            margin: 0 0 25px 0;
+            font-weight: 700;
+        }
+
+        .dark-mode h2 {
+            color: #00D084;
+        }
+
+        .podman-section {
+            margin-bottom: 35px;
+        }
+
+        .podman-title {
+            background: #003366;
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .dark-mode .podman-title {
+            background: #00a86b;
+        }
+
+        .exam-item {
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+            font-size: 18px;
+            line-height: 1.8;
+            border-left: 6px solid #00D084;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .dark-mode .exam-item {
+            background: #1e3c72;
+            color: #ecf0f1;
+            border-left-color: #00D084;
+        }
+
+        .no-exam {
+            text-align: center;
+            color: #c62828;
+            font-size: 20px;
+            padding: 30px;
+            background: rgba(231, 76, 60, 0.15);
+            border-radius: 20px;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+
+        /* آیکن بازگشت به main */
+        .back-icon {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 9999;
+            background: #003366;
+            color: #00D084;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* آیکن پشتیبانی ثابت */
+        .support-icon {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 9999;
+            background: #00D084;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 8px 20px rgba(0,212,132,0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .support-icon:hover {
+            transform: scale(1.1);
+        }
+
+        /* مدال پشتیبانی — بالای آیکن */
+        #support-modal {
+            position: fixed;
+            bottom: 100px;
+            left: 20px;
+            top: auto;
+            right: auto;
+            width: 340px;
+            max-height: 70vh;
+            background: transparent;
+            z-index: 9999;
+            display: none;
+            align-items: flex-end;
+            justify-content: flex-start;
+        }
+
+        #support-modal.show {
+            display: flex;
+        }
+
+        #support-modal .modal-box {
+            width: 100%;
+            background: white;
+            border-radius: 24px 24px 0 0;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.3);
+            padding: 20px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .dark-mode #support-modal .modal-box {
+            background: #1e3c72;
+            color: #ecf0f1;
+        }
+
+        @media (max-width: 480px) {
+            #support-modal {
+                left: 10px;
+                width: calc(100% - 20px);
+            }
+        }
+
+        /* آیکن چت - همیشه سمت چپ پایین ثابت */
+        .support-icon {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;  /* سمت چپ ثابت */
+            right: auto;
+            width: 60px;
+            height: 60px;
+            background: #00D084;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            cursor: pointer;
+            z-index: 999;
+        }
+
+        /* کادر چت - سمت چپ باز می‌شه */
+        #support-modal {
+            position: fixed;
+            bottom: 100px;  /* بالای آیکن */
+            left: 30px;     /* سمت چپ ثابت */
+            right: auto;
+            width: 380px;
+            max-width: 90%;
+            max-height: 70vh;  /* ارتفاع کمتر برای جلوگیری از چسبیدن به پایین */
+            z-index: 9999;
+            display: none;
+            transition: all 0.3s ease;
+        }
+
+        #support-modal.show {
+            display: block;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #support-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f8f9fa;
+        }
+
+        /* موبایل - جمع‌وجور، با فاصله از پایین و کیبورد */
+        @media (max-width: 480px) {
+            #support-modal {
+                bottom: 80px;  /* فاصله بیشتر از پایین برای جلوگیری از چسبیدن به کیبورد */
+                left: 0;
+                right: 0;
+                width: 100%;
+                max-width: 100%;
+                max-height: 60vh;  /* ارتفاع کمتر و جمع‌وجور */
+                border-radius: 20px 20px 0 0;
+            }
+        
+            .modal-box {
+                border-radius: 20px 20px 0 0;
+            }
+        
+            #support-messages {
+                max-height: 40vh;  /* اسکرول داخلی برای جلوگیری از بزرگ شدن بیش از حد */
+            }
+        
+            .support-icon {
+                left: 20px;
+                bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- آیکن بازگشت به main -->
+    <div class="back-icon" onclick="window.location.href = './main.html'">
+        ×
+    </div>
+
+    <div class="container">
+        <h2>امتحانات پودمانی</h2>
+        <div id="podman-content">
+            <p style="text-align:center;color:#999; font-size:18px;">در حال بارگذاری اطلاعات شما...</p>
+        </div>
+    </div>
+
+    <!-- آیکن پشتیبانی ثابت -->
+    <div class="support-icon" id="support-icon">
+        🎧
+    </div>
+
+    <!-- مدال پشتیبانی — بالای آیکن -->
+    <div id="support-modal">
+        <div class="modal-box">
+            <span class="close" style="position: absolute; top: 10px; left: 15px; font-size: 28px; cursor: pointer;">&times;</span>
+            <h2 style="text-align: center; color: #003366; margin-bottom: 20px;">پشتیبانی آنلاین</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 20px;">پیام خود را بنویسید</p>
+            <div id="support-messages" style="height: 350px; overflow-y: auto; background: #f8f9fa; border-radius: 16px; padding: 15px; margin-bottom: 20px;"></div>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="support-input" placeholder="پیام خود را بنویسید..." style="flex: 1; padding: 14px; border-radius: 30px; border: 2px solid #ddd; font-size: 16px;">
+                <button id="send-support-btn" style="background: #00D084; color: white; border: none; padding: 14px 20px; border-radius: 30px; font-size: 15px;">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCJqtE0CvpObwNugiYzPM4rrRhAIv2PYoA",
+            authDomain: "hashemi-raf.firebaseapp.com",
+            projectId: "hashemi-raf",
+            storageBucket: "hashemi-raf.firebasestorage.app",
+            messagingSenderId: "208086848914",
+            appId: "1:208086848914:web:83d09666179d5e02e19d4b",
+            measurementId: "G-ZH5GHBTW8M"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        const nationalCode = localStorage.getItem('nationalCode');
+
+        if (!nationalCode) {
+            document.getElementById('podman-content').innerHTML = '<p class="no-exam">ابتدا ثبت دانش آموزی انجام دهید .</p>';
+        } else {
+            db.collection('users').doc(nationalCode).get().then(doc => {
+                if (!doc.exists) {
+                    document.getElementById('podman-content').innerHTML = '<p class="no-exam">اطلاعات شما یافت نشد.</p>';
+                    return;
+                }
+
+                const data = doc.data();
+                let grade = data.grade;
+                let field = data.field;
+
+                if (field === 'تأسیسات مکانیکی' || field.includes('مکانیک')) {
+                    field = 'مکانیک خودرو';
+                }
+
+                if (!grade || !field) {
+                    document.getElementById('podman-content').innerHTML = '<p class="no-exam">پایه یا رشته شما ثبت نشده است. لطفاً ثبت دانش‌آموزی را کامل کنید.</p>';
+                    return;
+                }
+
+                const key = `${grade} ${field}`;
+
+                const examsData = {
+                    'پودمان اول': {
+                        'all': ['تنظیم نشده']
+                    },
+                    'پودمان دوم': {
+                        'دهم الکتروتکنیک': [
+                            'نصب تاسیسا جریان ضعیف - 18 آذر 1404',
+                            'دانش فنی پایه - 19 آذر 1404',
+                            'سیم کشی برق ساختمان - 22 آذر 1404',
+                            'نقشه کشی فنی رایانه - 23 آذر 1404',
+                            'الزامات محیط کار - 24 آذر 1404',
+                            'فیزیک - 25 آذر 1404',
+                            'ریاضی 1 - 26 آذر 1404'
+                        ],
+                        'دهم مکانیک خودرو': [
+                            'گاز رسانی و آتشنشانی - 18 آذر 1404',
+                            'دانش فنی پایه - 19 آذر 1404',
+                            'لوله کشی تاسیسات بهداشتی - 22 آذر 1404',
+                            'نقشه کشی فنی رایانه - 23 آذر 1404',
+                            'الزامات محیط کار - 24 آذر 1404',
+                            'فیزیک - 25 آذر 1404',
+                            'ریاضی 1 - 26 آذر 1404'
+                        ],
+                        'دهم حسابداری': [
+                            'حسابداری حقوق و دستمزد - 18 آذر 1404',
+                            'دانش فنی پایه - 19 آذر 1404',
+                            'حسابداری دریافت ها و پرداخت ها - 22 آذر 1404',
+                            'ارتباط موثر - 23 آذر 1404',
+                            'الزامات محیط کار - 24 آذر 1404',
+                            'فیزیک - 25 آذر 1404',
+                            'ریاضی 1 - 26 آذر 1404'
+                        ],
+                        'دهم ساختمان': [
+                            'سفت کاری ساختمان - 18 آذر 1404',
+                            'دانش فنی پایه - 19 آذر 1404',
+                            'نازک کاری ساختمان - 22 آذر 1404',
+                            'نقشه کشی فنی رایانه - 23 آذر 1404',
+                            'الزامات محیط کار - 24 آذر 1404',
+                            'فیزیک - 25 آذر 1404',
+                            'ریاضی 1 - 26 آذر 1404'
+                        ],
+                        'دهم شبکه و نرم افزار': [
+                            'ارائه دهنده خدمات رایانه ای - 18 آذر 1404',
+                            'دانش فنی پایه - 19 آذر 1404',
+                            'نگهداری سیستم های رایانه ای - 22 آذر 1404',
+                            'نقشه کشی فنی رایانه - 23 آذر 1404',
+                            'الزامات محیط کار - 24 آذر 1404',
+                            'فیزیک - 25 آذر 1404',
+                            'ریاضی 1 - 26 آذر 1404'
+                        ],
+                        'یازدهم الکتروتکنیک': [
+                            'طراحی و نصب تاسیسات حفاظتی و ساختمان هوشمند - 18 آذر 1404',
+                            'کابل کشی و سیم پیچی ماشین های الکتریکی - 19 آذر 1404',
+                            'شیمی - 22 آذر 1404',
+                            'کارگاه نوآوری - 23 آذر 1404',
+                            'کاربرد فناوری های نوین - 24 آذر 1404',
+                            'ریاضی 2 - 25 آذر 1404'
+                        ],
+                        'یازدهم حسابداری': [
+                            'حسابداری حقوق و دستمزد - 18 آذر 1404',
+                            'حسابداری اموال و انبار - 19 آذر 1404',
+                            'شیمی - 22 آذر 1404',
+                            'کارگاه نوآوری - 23 آذر 1404',
+                            'مدیریت تولید - 24 آذر 1404',
+                            'ریاضی 2 - 25 آذر 1404'
+                        ],
+                        'یازدهم ساختمان': [
+                            'نقشه کشی ساختمان - 18 آذر 1404',
+                            'اسکلت سازی ساختمان - 19 آذر 1404',
+                            'شیمی - 22 آذر 1404',
+                            'کارگاه نوآوری - 23 آذر 1404',
+                            'مدیریت تولید - 24 آذر 1404',
+                            'ریاضی 2 - 25 آذر 1404'
+                        ],
+                        'یازدهم شبکه و نرم افزار': [
+                            'پیاده سازی سیستم های اطلاعاتی و طراحی وب - 18 آذر 1404',
+                            'توسعه برنامه سازی و پایگاه داده - 19 آذر 1404',
+                            'شیمی - 22 آذر 1404',
+                            'کارگاه نوآوری - 23 آذر 1404',
+                            'کاربرد فناوری های نوین - 24 آذر 1404',
+                            'ریاضی 2 - 25 آذر 1404'
+                        ],
+                        'یازدهم مکانیک خودرو': [
+                            'تعمیرات جعبه دنده و دیفرانسیل - 18 آذر 1404',
+                            'تعمیرات سیستم تعلیق، فرمان و ترمز خودرو - 19 آذر 1404',
+                            'شیمی - 22 آذر 1404',
+                            'کارگاه نوآوری - 23 آذر 1404',
+                            'مدیریت تولید - 24 آذر 1404',
+                            'ریاضی 2 - 25 آذر 1404'
+                        ],
+                        'دوازدهم الکتروتکنیک': [
+                            'نصب و تنظیم تابلو های فشار ضعیف - 18 آذر 1404',
+                            'دانش فنی تخصصی - 19 آذر 1404',
+                            'طراحی و اجرای رله های قابل برنامه ریزی - 22 آذر 1404',
+                            'اخلاق حرفه ای - 23 آذر 1404',
+                            'ریاضی 3 - 24 آذر 1404'
+                        ],
+                        'دوازدهم حسابداری': [
+                            'حسابداری تهیه و تنظیم صورت مالی - 18 آذر 1404',
+                            'دانش فنی تخصصی - 19 آذر 1404',
+                            'حسابداری تمام شده و مالیاتی - 22 آذر 1404',
+                            'اخلاق حرفه ای - 23 آذر 1404'
+                        ],
+                        'دوازدهم ساختمان': [
+                            'فناوری های ساختمان - 18 آذر 1404',
+                            'دانش فنی تخصصی - 19 آذر 1404',
+                            'نقشه برداری ساختمان - 22 آذر 1404',
+                            'اخلاق حرفه ای - 23 آذر 1404',
+                            'ریاضی 3 - 24 آذر 1404'
+                        ],
+                        'دوازدهم شبکه و نرم افزار': [
+                            'نصب و نگهداری تجهیزات شبکه و نرم افزار - 18 آذر 1404',
+                            'دانش فنی تخصصی - 19 آذر 1404',
+                            'تجارت الکترونیک و امنیت شبکه - 22 آذر 1404',
+                            'اخلاق حرفه ای - 23 آذر 1404',
+                            'ریاضی 3 - 24 آذر 1404'
+                        ],
+                        'دوازدهم مکانیک خودرو': [
+                            'تعمیرات سیستم سوخت و جرقه - 18 آذر 1404',
+                            'دانش فنی تخصصی - 19 آذر 1404',
+                            'تعمیرات سیستم های برقی خودرو - 22 آذر 1404',
+                            'اخلاق حرفه ای - 23 آذر 1404',
+                            'ریاضی 3 - 24 آذر 1404'
+                        ]
+                    },
+                    'پودمان سوم': {
+                        'دهم الکتروتکنیک': [
+                            'نصب تاسیسا جریان ضعیف - 18 بهمن 1404',
+                            'دانش فنی پایه - 19 بهمن 1404',
+                            'سیم کشی برق ساختمان - 22 بهمن 1404',
+                            'نقشه کشی فنی رایانه - 23 بهمن 1404',
+                            'الزامات محیط کار - 24 بهمن 1404',
+                            'فیزیک - 25 بهمن 1404',
+                            'ریاضی 1 - 26 بهمن 1404'
+                        ],
+                        'دهم مکانیک خودرو': [
+                            'گاز رسانی و آتشنشانی - 18 بهمن 1404',
+                            'دانش فنی پایه - 19 بهمن 1404',
+                            'لوله کشی تاسیسات بهداشتی - 22 بهمن 1404',
+                            'نقشه کشی فنی رایانه - 23 بهمن 1404',
+                            'الزامات محیط کار - 24 بهمن 1404',
+                            'فیزیک - 25 بهمن 1404',
+                            'ریاضی 1 - 26 بهمن 1404'
+                        ],
+                        'دهم حسابداری': [
+                            'حسابداری حقوق و دستمزد - 18 بهمن 1404',
+                            'دانش فنی پایه - 19 بهمن 1404',
+                            'حسابداری دریافت ها و پرداخت ها - 22 بهمن 1404',
+                            'ارتباط موثر - 23 بهمن 1404',
+                            'الزامات محیط کار - 24 بهمن 1404',
+                            'فیزیک - 25 بهمن 1404',
+                            'ریاضی 1 - 26 بهمن 1404'
+                        ],
+                        'دهم ساختمان': [
+                            'سفت کاری ساختمان - 18 بهمن 1404',
+                            'دانش فنی پایه - 19 بهمن 1404',
+                            'نازک کاری ساختمان - 22 بهمن 1404',
+                            'نقشه کشی فنی رایانه - 23 بهمن 1404',
+                            'الزامات محیط کار - 24 بهمن 1404',
+                            'فیزیک - 25 بهمن 1404',
+                            'ریاضی 1 - 26 بهمن 1404'
+                        ],
+                        'دهم شبکه و نرم افزار': [
+                            'ارائه دهنده خدمات رایانه ای - 18 بهمن 1404',
+                            'دانش فنی پایه - 19 بهمن 1404',
+                            'نگهداری سیستم های رایانه ای - 22 بهمن 1404',
+                            'نقشه کشی فنی رایانه - 23 بهمن 1404',
+                            'الزامات محیط کار - 24 بهمن 1404',
+                            'فیزیک - 25 بهمن 1404',
+                            'ریاضی 1 - 26 بهمن 1404'
+                        ],
+                        'یازدهم الکتروتکنیک': [
+                            'طراحی و نصب تاسیسات حفاظتی و ساختمان هوشمند - 18 بهمن 1404',
+                            'کابل کشی و سیم پیچی ماشین های الکتریکی - 19 بهمن 1404',
+                            'شیمی - 22 بهمن 1404',
+                            'کارگاه نوآوری - 23 بهمن 1404',
+                            'کاربرد فناوری های نوین - 24 بهمن 1404',
+                            'ریاضی 2 - 25 بهمن 1404'
+                        ],
+                        'یازدهم حسابداری': [
+                            'حسابداری حقوق و دستمزد - 18 بهمن 1404',
+                            'حسابداری اموال و انبار - 19 بهمن 1404',
+                            'شیمی - 22 بهمن 1404',
+                            'کارگاه نوآوری - 23 بهمن 1404',
+                            'مدیریت تولید - 24 بهمن 1404',
+                            'ریاضی 2 - 25 بهمن 1404'
+                        ],
+                        'یازدهم ساختمان': [
+                            'نقشه کشی ساختمان - 18 بهمن 1404',
+                            'اسکلت سازی ساختمان - 19 بهمن 1404',
+                            'شیمی - 22 بهمن 1404',
+                            'کارگاه نوآوری - 23 بهمن 1404',
+                            'مدیریت تولید - 24 بهمن 1404',
+                            'ریاضی 2 - 25 بهمن 1404'
+                        ],
+                        'یازدهم شبکه و نرم افزار': [
+                            'پیاده سازی سیستم های اطلاعاتی و طراحی وب - 18 بهمن 1404',
+                            'توسعه برنامه سازی و پایگاه داده - 19 بهمن 1404',
+                            'شیمی - 22 بهمن 1404',
+                            'کارگاه نوآوری - 23 بهمن 1404',
+                            'کاربرد فناوری های نوین - 24 بهمن 1404',
+                            'ریاضی 2 - 25 بهمن 1404'
+                        ],
+                        'یازدهم مکانیک خودرو': [
+                            'تعمیرات جعبه دنده و دیفرانسیل - 18 بهمن 1404',
+                            'تعمیرات سیستم تعلیق، فرمان و ترمز خودرو - 19 بهمن 1404',
+                            'شیمی - 22 بهمن 1404',
+                            'کارگاه نوآوری - 23 بهمن 1404',
+                            'مدیریت تولید - 24 بهمن 1404',
+                            'ریاضی 2 - 25 بهمن 1404'
+                        ],
+                        'دوازدهم الکتروتکنیک': [
+                            'نصب و تنظیم تابلو های فشار ضعیف - 18 بهمن 1404',
+                            'دانش فنی تخصصی - 19 بهمن 1404',
+                            'طراحی و اجرای رله های قابل برنامه ریزی - 22 بهمن 1404',
+                            'اخلاق حرفه ای - 23 بهمن 1404',
+                            'ریاضی 3 - 24 بهمن 1404'
+                        ],
+                        'دوازدهم حسابداری': [
+                            'حسابداری تهیه و تنظیم صورت مالی - 18 بهمن 1404',
+                            'دانش فنی تخصصی - 19 بهمن 1404',
+                            'حسابداری تمام شده و مالیاتی - 22 بهمن 1404',
+                            'اخلاق حرفه ای - 23 بهمن 1404'
+                        ],
+                        'دوازدهم ساختمان': [
+                            'فناوری های ساختمان - 18 بهمن 1404',
+                            'دانش فنی تخصصی - 19 بهمن 1404',
+                            'نقشه برداری ساختمان - 22 بهمن 1404',
+                            'اخلاق حرفه ای - 23 بهمن 1404',
+                            'ریاضی 3 - 24 بهمن 1404'
+                        ],
+                        'دوازدهم شبکه و نرم افزار': [
+                            'نصب و نگهداری تجهیزات شبکه و نرم افزار - 18 بهمن 1404',
+                            'دانش فنی تخصصی - 19 بهمن 1404',
+                            'تجارت الکترونیک و امنیت شبکه - 22 بهمن 1404',
+                            'اخلاق حرفه ای - 23 بهمن 1404',
+                            'ریاضی 3 - 24 بهمن 1404'
+                        ],
+                        'دوازدهم مکانیک خودرو': [
+                            'تعمیرات سیستم سوخت و جرقه - 18 بهمن 1404',
+                            'دانش فنی تخصصی - 19 بهمن 1404',
+                            'تعمیرات سیستم های برقی خودرو - 22 بهمن 1404',
+                            'اخلاق حرفه ای - 23 بهمن 1404',
+                            'ریاضی 3 - 24 بهمن 1404'
+                        ]
+                    },
+                    'پودمان چهارم': {
+                        'دهم الکتروتکنیک': [
+                            'نصب تاسیسا جریان ضعیف - 18 اسفند 1404',
+                            'دانش فنی پایه - 19 اسفند 1404',
+                            'سیم کشی برق ساختمان - 22 اسفند 1404',
+                            'نقشه کشی فنی رایانه - 23 اسفند 1404',
+                            'الزامات محیط کار - 24 اسفند 1404',
+                            'فیزیک - 25 اسفند 1404',
+                            'ریاضی 1 - 26 اسفند 1404'
+                        ],
+                        'دهم مکانیک خودرو': [
+                            'گاز رسانی و آتشنشانی - 18 اسفند 1404',
+                            'دانش فنی پایه - 19 اسفند 1404',
+                            'لوله کشی تاسیسات بهداشتی - 22 اسفند 1404',
+                            'نقشه کشی فنی رایانه - 23 اسفند 1404',
+                            'الزامات محیط کار - 24 اسفند 1404',
+                            'فیزیک - 25 اسفند 1404',
+                            'ریاضی 1 - 26 اسفند 1404'
+                        ],
+                        'دهم حسابداری': [
+                            'حسابداری حقوق و دستمزد - 18 اسفند 1404',
+                            'دانش فنی پایه - 19 اسفند 1404',
+                            'حسابداری دریافت ها و پرداخت ها - 22 اسفند 1404',
+                            'ارتباط موثر - 23 اسفند 1404',
+                            'الزامات محیط کار - 24 اسفند 1404',
+                            'فیزیک - 25 اسفند 1404',
+                            'ریاضی 1 - 26 اسفند 1404'
+                        ],
+                        'دهم ساختمان': [
+                            'سفت کاری ساختمان - 18 اسفند 1404',
+                            'دانش فنی پایه - 19 اسفند 1404',
+                            'نازک کاری ساختمان - 22 اسفند 1404',
+                            'نقشه کشی فنی رایانه - 23 اسفند 1404',
+                            'الزامات محیط کار - 24 اسفند 1404',
+                            'فیزیک - 25 اسفند 1404',
+                            'ریاضی 1 - 26 اسفند 1404'
+                        ],
+                        'دهم شبکه و نرم افزار': [
+                            'ارائه دهنده خدمات رایانه ای - 18 اسفند 1404',
+                            'دانش فنی پایه - 19 اسفند 1404',
+                            'نگهداری سیستم های رایانه ای - 22 اسفند 1404',
+                            'نقشه کشی فنی رایانه - 23 اسفند 1404',
+                            'الزامات محیط کار - 24 اسفند 1404',
+                            'فیزیک - 25 اسفند 1404',
+                            'ریاضی 1 - 26 اسفند 1404'
+                        ],
+                        'یازدهم الکتروتکنیک': [
+                            'طراحی و نصب تاسیسات حفاظتی و ساختمان هوشمند - 18 اسفند 1404',
+                            'کابل کشی و سیم پیچی ماشین های الکتریکی - 19 اسفند 1404',
+                            'شیمی - 22 اسفند 1404',
+                            'کارگاه نوآوری - 23 اسفند 1404',
+                            'کاربرد فناوری های نوین - 24 اسفند 1404',
+                            'ریاضی 2 - 25 اسفند 1404'
+                        ],
+                        'یازدهم حسابداری': [
+                            'حسابداری حقوق و دستمزد - 18 اسفند 1404',
+                            'حسابداری اموال و انبار - 19 اسفند 1404',
+                            'شیمی - 22 اسفند 1404',
+                            'کارگاه نوآوری - 23 اسفند 1404',
+                            'مدیریت تولید - 24 اسفند 1404',
+                            'ریاضی 2 - 25 اسفند 1404'
+                        ],
+                        'یازدهم ساختمان': [
+                            'نقشه کشی ساختمان - 18 اسفند 1404',
+                            'اسکلت سازی ساختمان - 19 اسفند 1404',
+                            'شیمی - 22 اسفند 1404',
+                            'کارگاه نوآوری - 23 اسفند 1404',
+                            'مدیریت تولید - 24 اسفند 1404',
+                            'ریاضی 2 - 25 اسفند 1404'
+                        ],
+                        'یازدهم شبکه و نرم افزار': [
+                            'پیاده سازی سیستم های اطلاعاتی و طراحی وب - 18 اسفند 1404',
+                            'توسعه برنامه سازی و پایگاه داده - 19 اسفند 1404',
+                            'شیمی - 22 اسفند 1404',
+                            'کارگاه نوآوری - 23 اسفند 1404',
+                            'کاربرد فناوری های نوین - 24 اسفند 1404',
+                            'ریاضی 2 - 25 اسفند 1404'
+                        ],
+                        'یازدهم مکانیک خودرو': [
+                            'تعمیرات جعبه دنده و دیفرانسیل - 18 اسفند 1404',
+                            'تعمیرات سیستم تعلیق، فرمان و ترمز خودرو - 19 اسفند 1404',
+                            'شیمی - 22 اسفند 1404',
+                            'کارگاه نوآوری - 23 اسفند 1404',
+                            'مدیریت تولید - 24 اسفند 1404',
+                            'ریاضی 2 - 25 اسفند 1404'
+                        ],
+                        'دوازدهم الکتروتکنیک': [
+                            'نصب و تنظیم تابلو های فشار ضعیف - 18 اسفند 1404',
+                            'دانش فنی تخصصی - 19 اسفند 1404',
+                            'طراحی و اجرای رله های قابل برنامه ریزی - 22 اسفند 1404',
+                            'اخلاق حرفه ای - 23 اسفند 1404',
+                            'ریاضی 3 - 24 اسفند 1404'
+                        ],
+                        'دوازدهم حسابداری': [
+                            'حسابداری تهیه و تنظیم صورت مالی - 18 اسفند 1404',
+                            'دانش فنی تخصصی - 19 اسفند 1404',
+                            'حسابداری تمام شده و مالیاتی - 22 اسفند 1404',
+                            'اخلاق حرفه ای - 23 اسفند 1404'
+                        ],
+                        'دوازدهم ساختمان': [
+                            'فناوری های ساختمان - 18 اسفند 1404',
+                            'دانش فنی تخصصی - 19 اسفند 1404',
+                            'نقشه برداری ساختمان - 22 اسفند 1404',
+                            'اخلاق حرفه ای - 23 اسفند 1404',
+                            'ریاضی 3 - 24 اسفند 1404'
+                        ],
+                        'دوازدهم شبکه و نرم افزار': [
+                            'نصب و نگهداری تجهیزات شبکه و نرم افزار - 18 اسفند 1404',
+                            'دانش فنی تخصصی - 19 اسفند 1404',
+                            'تجارت الکترونیک و امنیت شبکه - 22 اسفند 1404',
+                            'اخلاق حرفه ای - 23 اسفند 1404',
+                            'ریاضی 3 - 24 اسفند 1404'
+                        ],
+                        'دوازدهم مکانیک خودرو': [
+                            'تعمیرات سیستم سوخت و جرقه - 18 اسفند 1404',
+                            'دانش فنی تخصصی - 19 اسفند 1404',
+                            'تعمیرات سیستم های برقی خودرو - 22 اسفند 1404',
+                            'اخلاق حرفه ای - 23 اسفند 1404',
+                            'ریاضی 3 - 24 اسفند 1404'
+                        ]
+                    },
+                    'پودمان پنجم': {
+                        'all': ['تنظیم نشده']
+                    }
+                };
+
+                const content = document.getElementById('podman-content');
+                content.innerHTML = '';
+
+                let hasAnyExam = false;
+
+                for (const podman in examsData) {
+                    const section = document.createElement('div');
+                    section.className = 'podman-section';
+
+                    const title = document.createElement('div');
+                    title.className = 'podman-title';
+                    title.textContent = podman;
+                    section.appendChild(title);
+
+                    const exams = examsData[podman][key] || examsData[podman]['all'] || ['هیچ امتحانی برای این پودمان تنظیم نشده'];
+
+                    if (exams[0] !== 'تنظیم نشده' && exams[0] !== 'هیچ امتحانی برای این پودمان تنظیم نشده') {
+                        hasAnyExam = true;
+                    }
+
+                    exams.forEach(exam => {
+                        const item = document.createElement('div');
+                        item.className = 'exam-item';
+                        item.textContent = exam;
+                        section.appendChild(item);
+                    });
+
+                    content.appendChild(section);
+                }
+
+                if (!hasAnyExam) {
+                    content.innerHTML = '<p class="no-exam">برای پایه و رشته شما هنوز امتحانی تنظیم نشده است.</p>';
+                }
+            }).catch(error => {
+                console.error("خطا:", error);
+                document.getElementById('podman-content').innerHTML = '<p class="no-exam">خطا در بارگذاری اطلاعات</p>';
+            });
+        }
+
+        // === پشتیبانی کامل ===
+        function loadSupportChat() {
+            const messagesDiv = document.getElementById('support-messages');
+            if (!messagesDiv) return;
+
+            db.collection('chats').doc(nationalCode).collection('messages')
+                .orderBy('timestamp')
+                .onSnapshot(snapshot => {
+                    messagesDiv.innerHTML = '';
+                    if (snapshot.empty) {
+                        messagesDiv.innerHTML = '<p style="text-align:center;color:#999;">هنوز پیامی ارسال نشده</p>';
+                        return;
+                    }
+                    snapshot.forEach(doc => {
+                        const msg = doc.data();
+                        const div = document.createElement('div');
+                        div.style.marginBottom = '15px';
+                        div.style.padding = '12px 18px';
+                        div.style.borderRadius = '18px';
+                        div.style.maxWidth = '70%';
+                        div.style.background = msg.from === 'user' ? '#00D084' : '#e0e0e0';
+                        div.style.color = msg.from === 'user' ? 'white' : '#333';
+                        div.style.marginLeft = msg.from === 'user' ? 'auto' : '0';
+                        div.style.marginRight = msg.from === 'user' ? '0' : 'auto';
+                        div.textContent = msg.text;
+                        messagesDiv.appendChild(div);
+                    });
+                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                });
+        }
+
+        function sendSupportMessage() {
+            const input = document.getElementById('support-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            db.collection('chats').doc(nationalCode).collection('messages').add({
+                from: 'user',
+                text,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            db.collection('chats').doc(nationalCode).set({
+                unreadAdmin: true,
+                lastMessage: text,
+                lastTimestamp: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+
+            input.value = '';
+        }
+
+        // باز کردن چت با کلیک روی آیکن
+        document.getElementById('support-icon').addEventListener('click', () => {
+            document.getElementById('support-modal').classList.add('show');
+            loadSupportChat();
+        });
+
+        // ارسال پیام
+        document.getElementById('send-support-btn').addEventListener('click', sendSupportMessage);
+        document.getElementById('support-input').addEventListener('keypress', e => {
+            if (e.key === 'Enter') sendSupportMessage();
+        });
+
+        // بستن مدال
+        document.querySelector('#support-modal .close').addEventListener('click', () => {
+            document.getElementById('support-modal').classList.remove('show');
+        });
+
+        document.getElementById('support-modal').addEventListener('click', e => {
+            if (e.target.id === 'support-modal') {
+                document.getElementById('support-modal').classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
